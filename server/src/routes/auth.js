@@ -134,4 +134,33 @@ router.get('/me', requireAuth, (req, res) => {
   res.status(200).json({ user: { _id, role, name, email, studentId, department, cgpa, passOutYear, skills } });
 });
 
+const changePasswordValidation = [
+  body('currentPassword').notEmpty().withMessage('Current password is required'),
+  body('newPassword').isLength({ min: 8 }).withMessage('New password must be at least 8 characters'),
+];
+
+router.post('/change-password', requireAuth, changePasswordValidation, async (req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ error: { code: 'VALIDATION_ERROR', details: errors.array() } });
+  }
+
+  const { currentPassword, newPassword } = req.body;
+
+  try {
+    // requireAuth loads the user without passwordHash (select:false); refetch with it.
+    const user = await User.findById(req.user._id).select('+passwordHash');
+    if (!user || !comparePassword(currentPassword, user.passwordHash)) {
+      return res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Current password is incorrect' } });
+    }
+
+    user.passwordHash = hashPassword(newPassword);
+    await user.save();
+
+    res.status(200).json({ message: 'Password changed successfully' });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

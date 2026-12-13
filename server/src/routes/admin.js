@@ -23,6 +23,33 @@ const patchStatusValidation = [
     .withMessage('Invalid status'),
 ];
 
+// ---------- Profile ----------
+const updateAdminProfileValidation = [
+  body('name').optional().notEmpty().withMessage('Name must not be empty').trim(),
+];
+
+router.get('/me', requireAuth, requireRole('admin'), (req, res) => {
+  const { _id, role, name, email } = req.user;
+  res.status(200).json({ user: { _id, role, name, email } });
+});
+
+router.put('/me', requireAuth, requireRole('admin'), updateAdminProfileValidation, async (req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ error: { code: 'VALIDATION_ERROR', details: errors.array() } });
+  }
+
+  try {
+    if (req.body.name !== undefined) req.user.name = req.body.name;
+    await req.user.save();
+
+    const { _id, role, name, email } = req.user;
+    res.status(200).json({ message: 'Profile updated', user: { _id, role, name, email } });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // List all companies (drives)
 router.get('/companies', requireAuth, requireRole('admin'), async (req, res, next) => {
   try {

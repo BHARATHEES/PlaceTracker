@@ -165,6 +165,38 @@ router.get('/applications/:id', requireAuth, requireRole('student'), async (req,
 });
 
 // ---------- Interviews ----------
+router.get('/interviews', requireAuth, requireRole('student'), async (req, res, next) => {
+  try {
+    const myApplications = await Application.find({ student: req.user._id }).select('_id');
+    const applicationIds = myApplications.map((a) => a._id);
+
+    const interviews = await Interview.find({ application: { $in: applicationIds } })
+      .populate({
+        path: 'application',
+        populate: { path: 'company', select: 'name' },
+      })
+      .sort({ scheduledAt: 1 });
+
+    res.status(200).json(interviews);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/applications/:id/interviews', requireAuth, requireRole('student'), async (req, res, next) => {
+  try {
+    const application = await Application.findById(req.params.id);
+    if (!application || !application.student.equals(req.user._id)) {
+      return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Application not found' } });
+    }
+
+    const interviews = await Interview.find({ application: application._id }).sort({ scheduledAt: 1 });
+    res.status(200).json(interviews);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post('/applications/:id/interviews', requireAuth, requireRole('student'), interviewValidation, async (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
