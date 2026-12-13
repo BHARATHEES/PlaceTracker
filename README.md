@@ -270,3 +270,41 @@ AI assistance was used for implementation and code generation; project behavior 
 - If cookies are not sent, verify `VITE_API_URL`, `withCredentials`, CORS credentials, and matching local origins.
 - If an administrator cannot log in, verify `ADMIN_EMAIL` and run the admin seed script.
 - If registration fails for a student, provide a student ID, department, CGPA from `0` to `10`, and a valid pass-out year.
+
+# CodeZero Development Activity Report
+
+**Project:** PlaceTrack – Student Placement Management System
+
+**Technology:** MERN Stack
+
+### Activity 1 – Application Structure Understanding
+- **Objective:** Understand the overall project architecture.
+- **CodeZero Usage:** Used repository exploration and code graph features to understand the frontend, backend and their relationships.
+- **Independent Verification:** Checked the actual project folders and dependencies.
+- **Outcome:** Established a clear understanding of the project architecture.
+
+### Activity 2 – Backend API Development
+- **Objective:** Develop and integrate backend APIs.
+- **CodeZero Usage:** Used repository context and feature mapping to understand the API implementation and related modules.
+- **Independent Verification:** Tested API endpoints and verified database operations.
+- **Outcome:** Implemented and verified the required backend functionality.
+
+### Activity 3 – Frontend Component Development
+- **Objective:** Develop and integrate React components.
+- **CodeZero Usage:** Explored component relationships and traced frontend-to-backend functionality.
+- **Independent Verification:** Checked page navigation, forms and API responses.
+- **Outcome:** Integrated the frontend with the backend.
+
+### Activity 4 – Debugging and Refactoring
+- **Objective:** Identify and resolve application errors.
+- **CodeZero Usage:** Used code context and dependency information to identify affected files.
+- **Independent Verification:** Reproduced errors before and after changes.
+- **Outcome:** Verified fixes and improved maintainability.
+
+### Activity 5 – Final Code Review
+- **Objective:** Review the application before submission.
+- **CodeZero Usage:** Inspected repository changes, Git history and implementation relationships.
+- **Independent Verification:** Ran functional tests and reviewed the final code changes.
+- **Outcome:** Completed a structured review of the application.
+
+*Note: Update each activity to reflect the exact CodeZero features used and actual results obtained during development.*
