@@ -13,9 +13,8 @@ const companySchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
     logoUrl: { type: String },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    createdAt: { type: Date, default: Date.now },
-    updatedAt: { type: Date, default: Date.now },
   },
+  { timestamps: true },
 );
 
 // Active drives only; deactivated drives stop accepting new applications.

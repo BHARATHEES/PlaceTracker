@@ -28,6 +28,15 @@ const prepValidation = [
     .withMessage('Invalid status'),
 ];
 
+// PUT /preparation/:id only sends { status } from the client dropdowns,
+// so skill must be optional there.
+const prepUpdateValidation = [
+  body('skill').optional().notEmpty().withMessage('Skill must not be empty').trim(),
+  body('status')
+    .isIn(['Not Started', 'In Progress', 'Completed'])
+    .withMessage('Invalid status'),
+];
+
 const updateProfileValidation = [
   body('name').optional().notEmpty().withMessage('Name must not be empty').trim(),
   body('cgpa').optional().isFloat({ min: 0, max: 10 }).withMessage('CGPA must be between 0 and 10'),
@@ -66,11 +75,15 @@ router.put('/me', requireAuth, requireRole('student'), updateProfileValidation, 
 });
 
 // ---------- Companies ----------
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 router.get('/companies', requireAuth, requireRole('student'), async (req, res, next) => {
   try {
     const { search, department } = req.query;
     const filter = { isActive: true };
-    if (search) filter.name = { $regex: search, $options: 'i' };
+    if (search) filter.name = { $regex: escapeRegExp(search), $options: 'i' };
     if (department) filter['eligibility.departments'] = department;
 
     const companies = await Company.find(filter);
@@ -289,15 +302,16 @@ router.post('/preparation', requireAuth, requireRole('student'), prepValidation,
     } else {
       preparation = new Preparation({ student: req.user._id, skill, status: status || 'Not Started' });
     }
+    const wasNew = preparation.isNew;
     await preparation.save();
 
-    res.status(preparation.isNew ? 201 : 200).json({ message: 'Preparation saved', preparation });
+    res.status(wasNew ? 201 : 200).json({ message: 'Preparation saved', preparation });
   } catch (err) {
     next(err);
   }
 });
 
-router.put('/preparation/:id', requireAuth, requireRole('student'), prepValidation, async (req, res, next) => {
+router.put('/preparation/:id', requireAuth, requireRole('student'), prepUpdateValidation, async (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ error: { code: 'VALIDATION_ERROR', details: errors.array() } });

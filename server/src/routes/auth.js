@@ -33,6 +33,18 @@ router.post('/register', registerValidation, async (req, res, next) => {
 
   const { role, name, email, password, studentId, department, cgpa, passOutYear } = req.body;
 
+  // Admin accounts are restricted to the single owner email configured in .env
+  // (ADMIN_EMAIL). Public registration can only create student accounts;
+  // there is no invite flow in v1.
+  if (role === 'admin') {
+    const adminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase();
+    if (!adminEmail || email.toLowerCase() !== adminEmail) {
+      return res.status(403).json({
+        error: { code: 'FORBIDDEN', message: 'Admin registration is restricted to the account owner' },
+      });
+    }
+  }
+
   try {
     const existing = await User.findOne({ email });
     if (existing) {

@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { body, validationResult } from 'express-validator';
 import Application from '../models/application.js';
 import Company from '../models/company.js';
@@ -142,10 +143,11 @@ router.get('/applications', requireAuth, requireRole('admin'), async (req, res, 
 
     if (department) {
       // Filter by the related student's department via a $lookup.
+      // Aggregations do not cast strings to ObjectId, so cast explicitly.
       const match = {};
-      if (company) match.company = company;
+      if (company) match.company = new mongoose.Types.ObjectId(company);
       if (status) match.status = status;
-      if (student) match.student = student;
+      if (student) match.student = new mongoose.Types.ObjectId(student);
 
       const applications = await Application.aggregate([
         { $match: match },
@@ -158,6 +160,8 @@ router.get('/applications', requireAuth, requireRole('admin'), async (req, res, 
           },
         },
         { $unwind: '$student' },
+        // $lookup returns raw user docs; select:false does not apply here.
+        { $project: { 'student.passwordHash': 0 } },
         { $match: { 'student.department': department } },
         {
           $lookup: {
